@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    environment:
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.deepseek.com}
+      - LLM_MODEL=${LLM_MODEL:-deepseek-v4-flash}
+      - LLM_PRICE_INPUT=${LLM_PRICE_INPUT:-1.0}
+      - LLM_PRICE_OUTPUT=${LLM_PRICE_OUTPUT:-2.0}
+      - FEISHU_WEBHOOK_URL=${FEISHU_WEBHOOK_URL}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - TOP_N=${TOP_N:-10}
+    restart: unless-stopped
