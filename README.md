@@ -1,6 +1,11 @@
-# GitHub Trending Tracker
+# GitHub Trending + AI HOT 日报
 
-每天自动抓取 GitHub Trending 仓库（Daily / Weekly / Monthly），调用 LLM（兼容 OpenAI 协议）分析每个仓库的领域、用途和亮点，并推送到飞书群。
+每天自动推送两份日报到飞书群：
+
+1. **GitHub Trending** — 抓取 Daily / Weekly / Monthly 三个维度的热门仓库，调用 LLM 分析领域、用途和亮点
+2. **AI HOT 行业动态** — 接入 [AI HOT](https://aihot.virxact.com) API，获取每日 AI 行业精编资讯
+
+两份日报独立运行，互不影响。均由 LLM 智能推荐「今日最值得关注」的 1 个条目。
 
 技术栈：Python + BeautifulSoup + OpenAI SDK + Docker
 
@@ -9,19 +14,21 @@
 - 抓取 GitHub Trending 三个维度的热门仓库
 - 获取每个仓库的 README，调用 LLM 生成中文分析（领域标签、简介、痛点、亮点）
 - 自动识别 AI Skill / AI Harness 类项目并标注
-- 智能推荐「今日最值得关注」的 1 个项目
+- 接入 AI HOT API，获取 AI 模型发布、产品更新、行业动态、论文、技巧等资讯
+- 两份日报各有 LLM 推荐的「今日最值得关注」
 - 跨维度去重，重复仓库用引用展示
 - 通过飞书 Webhook 推送富文本消息，附带 token 用量和费用统计
+- 网络请求自动重试，飞书频率限制自动重试
 
 ## 项目结构
 
 ```
 ├── app/                  # 源码
-│   ├── main.py           # 入口
-│   ├── scraper.py        # 抓取 GitHub Trending + README
-│   ├── analyzer.py       # LLM 分析 + TOP1 推荐
-│   ├── feishu.py         # 飞书推送
-│   └── config.py         # 配置
+│   ├── main.py           # 入口，编排两份日报
+│   ├── trending.py       # GitHub Trending：抓取 + LLM 分析 + 消息构建
+│   ├── aihot.py          # AI HOT：日报获取 + LLM 推荐 + 消息构建
+│   ├── feishu.py         # 通用飞书 Webhook 发送（含限流重试）
+│   └── config.py         # 配置（环境变量、LLM 客户端、User-Agent）
 ├── Dockerfile            # 应用镜像
 ├── Dockerfile.base       # 基础镜像（含 cron、tzdata），国内服务器拉不到官方镜像时可本地构建后传上去
 ├── docker-compose.yml
@@ -57,6 +64,9 @@ docker compose exec app python -m app.main
 
 # 查看日志
 docker compose logs -f
+
+# 历史日志也保留在容器内的文件里
+docker compose exec app cat /var/log/github-trending.log
 ```
 
 ## 配置项

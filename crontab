@@ -1,1 +1,1 @@
-30 9 * * * cd /app && /usr/local/bin/python -m app.main >> /var/log/github-trending.log 2>&1
+30 9 * * * cd /app && /usr/local/bin/python -u -m app.main 2>&1 | tee -a /var/log/github-trending.log > /proc/1/fd/1
